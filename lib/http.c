@@ -3241,7 +3241,7 @@ static CURLcode http_header_l(struct Curl_easy *data,
       data->info.filetime = k->timeofdoc;
     return CURLE_OK;
   }
-  if(HD_IS(hd, hdlen, "Location:") && (k->httpcode/100 >= 2)) {
+  if(HD_IS(hd, hdlen, "Location:")) {
     /* this is the URL that the server advises us to use instead */
     char *location = Curl_copy_header_value(hd);
     if(!location)
@@ -3528,39 +3528,43 @@ static CURLcode http_header(struct Curl_easy *data,
 {
   CURLcode result = CURLE_OK;
 
-  switch(hd[0]) {
-  case 'a':
-  case 'A':
-    result = http_header_a(data, hd, hdlen);
-    break;
-  case 'c':
-  case 'C':
-    result = http_header_c(data, hd, hdlen);
-    break;
-  case 'l':
-  case 'L':
-    result = http_header_l(data, hd, hdlen);
-    break;
-  case 'p':
-  case 'P':
-    result = http_header_p(data, hd, hdlen);
-    break;
-  case 'r':
-  case 'R':
-    result = http_header_r(data, hd, hdlen);
-    break;
-  case 's':
-  case 'S':
-    result = http_header_s(data, hd, hdlen);
-    break;
-  case 't':
-  case 'T':
-    result = http_header_t(data, hd, hdlen);
-    break;
-  case 'w':
-  case 'W':
-    result = http_header_w(data, hd, hdlen);
-    break;
+  /* RFC 9110 section 15.2: 1xx responses are interim and must not trigger
+     final-response header processing. */
+  if(data->req.httpcode >= 200) {
+    switch(hd[0]) {
+    case 'a':
+    case 'A':
+      result = http_header_a(data, hd, hdlen);
+      break;
+    case 'c':
+    case 'C':
+      result = http_header_c(data, hd, hdlen);
+      break;
+    case 'l':
+    case 'L':
+      result = http_header_l(data, hd, hdlen);
+      break;
+    case 'p':
+    case 'P':
+      result = http_header_p(data, hd, hdlen);
+      break;
+    case 'r':
+    case 'R':
+      result = http_header_r(data, hd, hdlen);
+      break;
+    case 's':
+    case 'S':
+      result = http_header_s(data, hd, hdlen);
+      break;
+    case 't':
+    case 'T':
+      result = http_header_t(data, hd, hdlen);
+      break;
+    case 'w':
+    case 'W':
+      result = http_header_w(data, hd, hdlen);
+      break;
+    }
   }
 
   if(!result) {
